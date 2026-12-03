@@ -376,13 +376,13 @@ def v_fugitive(ctx, t, d, p):
 
 # ---------------------------------------------------------------- video clips
 _CLIPS = {}
-def clip_frames(name, ss, dur):
+def clip_frames(name, ss, dur, sat=0.25):
     import subprocess
-    key = (name, ss)
+    key = (name, ss, sat)
     if key in _CLIPS: return _CLIPS[key]
-    if len(_CLIPS) > 2: _CLIPS.clear()
+    if len(_CLIPS) > 4: _CLIPS.clear()
     path = os.path.join(PROJ, 'clips', name)
-    vf = 'scale=960:540:force_original_aspect_ratio=increase,crop=960:540,fps=30,hue=s=0.25,eq=contrast=1.08:brightness=-0.02,format=bgra'
+    vf = 'scale=960:540:force_original_aspect_ratio=increase,crop=960:540,fps=30,hue=s=%s,eq=contrast=1.08:brightness=-0.02,format=bgra' % sat
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ss), '-t', str(dur + 0.6), '-i', path, '-vf', vf, '-f', 'rawvideo', '-'], capture_output=True).stdout
     n = len(raw) // (960 * 540 * 4)
     arr = np.frombuffer(raw[:n * 960 * 540 * 4], np.uint8).reshape(n, 540, 960, 4) if n else None
@@ -391,7 +391,7 @@ def clip_frames(name, ss, dur):
 
 def v_clip(ctx, t, d, p):
     src(ctx, BG); ctx.paint()
-    arr = clip_frames(p['clip'], p.get('ss', 0), d)
+    arr = clip_frames(p['clip'], p.get('ss', 0), d, p.get('sat', 0.25))
     if arr is None or not len(arr): grid_bg(ctx, t); return
     i = min(len(arr) - 1, int(t * 30 * p.get('speed', 1.0)))
     fr = np.array(arr[i]); fr[:, :, 3] = 255
@@ -421,7 +421,7 @@ if os.path.exists(os.path.join(PROJ, 'scenes.py')):
         if _n.startswith('s_'): KINDS[_n[2:]] = _SC.__dict__[_n]
 AUTOTAG.update(getattr(CFG, 'AUTOTAG', {})); VIEWS.update(getattr(CFG, 'VIEWS', {})); CITIES.update(getattr(CFG, 'CITIES', {}))
 EXTRA = getattr(CFG, 'EXTRA', {}); SEGROLL = getattr(CFG, 'SEGROLL', {}); ROLL = getattr(CFG, 'ROLL', ['dark'])
-LEAD, GAP, CH_EXTRA, TAIL = 0.6, 1.3, 3.5, 3.5
+LEAD, GAP, CH_EXTRA, TAIL = getattr(CFG, 'LEAD', 0.6), 1.3, 3.5, 3.5
 VO = json.load(open(os.path.join(PROJ, 'vo', 'vo.json')))
 LINES = VO['lines']; DURS = VO['durs']
 
@@ -506,10 +506,34 @@ def frame(t, surf):
         else:
             ctx.set_source_surface(tmp, 0, 0); ctx.paint_with_alpha(1 - k)
     grain(ctx, t)
+    draw_pip(ctx, t)
     sb = sub_at(t)
     if sb: draw_sub(ctx, sb)
     if t < 0.5: ctx.rectangle(0, 0, W, H); src(ctx, (0, 0, 0), 1 - t / 0.5); ctx.fill()
     if t > TOTAL - 1.5: ctx.rectangle(0, 0, W, H); src(ctx, (0, 0, 0), clamp((t - (TOTAL - 1.5)) / 1.5)); ctx.fill()
+
+PIPW = []
+for _k, _clip, _ss in getattr(CFG, 'PIP', []):
+    _i = [l[0] for l in LINES].index(_k)
+    PIPW.append((STARTS[_i] - 0.3, STARTS[_i] + DURS[_i] + 0.4, _clip, _ss))
+
+def draw_pip(ctx, t):
+    for a, b, clip, ss in PIPW:
+        if not (a <= t < b): continue
+        arr = clip_frames(clip, ss, 30, 1.0)
+        if arr is None or not len(arr): return
+        fr = np.array(arr[int((t - a) * 30) % len(arr)]); fr[:, :, 3] = 255
+        sf = cairo.ImageSurface.create_for_data(bytearray(fr.tobytes()), cairo.FORMAT_ARGB32, 960, 540, 960 * 4)
+        al = clamp(min((t - a) / 0.35, (b - t) / 0.35))
+        pw, ph = 480, 270; x, y = W - pw - 50, H - ph - 190
+        ctx.save()
+        ctx.rectangle(x - 6, y - 6, pw + 12, ph + 12); src(ctx, (0, 0, 0), 0.45 * al); ctx.fill()
+        ctx.rectangle(x, y, pw, ph); ctx.clip()
+        ctx.translate(x, y); ctx.scale(pw / 960, ph / 540); ctx.set_source_surface(sf, 0, 0); ctx.get_source().set_filter(cairo.FILTER_GOOD); ctx.paint_with_alpha(al)
+        ctx.restore()
+        ctx.rectangle(x, y, pw, ph); src(ctx, (0.85, 0.64, 0.25), 0.9 * al); ctx.set_line_width(3); ctx.stroke()
+        ctx.select_font_face('Bebas Neue'); ctx.set_font_size(30); ctx.move_to(x + 12, y + ph - 12); src(ctx, (1, 1, 1), al); ctx.show_text('RAY')
+        return
 
 def render_range(f0, f1, out):
     import subprocess

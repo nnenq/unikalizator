@@ -1,0 +1,18 @@
+{
+  "_note": "Approved narrator voice for the new channel (Ray). Use for ALL narration, text changes, voice stays the same. Do not add rasp, pitch shift or reverb.",
+  "engine": "kokoro-onnx",
+  "engine_version": "0.6.1",
+  "model": "Kokoro-82M v1.0",
+  "model_file": "/root/vk/kokoro/kokoro-v1.0.onnx",
+  "voices_file": "/root/vk/kokoro/voices-v1.0.bin",
+  "model_source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+  "voice": "am_michael",
+  "lang": "en-us",
+  "speed": 0.95,
+  "sentence_pause": 0.35,
+  "clause_pause": 0.10,
+  "sample_rate": 24000,
+  "channels": 1,
+  "target_lufs": -16,
+  "true_peak_db": -1.5
+}
