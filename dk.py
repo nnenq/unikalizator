@@ -255,7 +255,7 @@ def v_title(ctx, t, d, p):
 def v_chapter(ctx, t, d, p):
     bgphoto(ctx, p, t, d, 0.84, blur=3)
     a = ease(seg(t, 0.1, 0.6)) * (1 - ease(seg(t, d - 0.6, d)))
-    txt(ctx, f"CHAPTER {p['num']:02d}", W / 2, H / 2 - 50, 40, col=RED, a=a, shadow=False)
+    txt(ctx, p.get('kicker') or f"CHAPTER {p['num']:02d}", W / 2, H / 2 - 50, p.get('ksize', 40), col=RED, a=a, shadow=False)
     txt(ctx, p['title'], W / 2, H / 2 + 50, 96, f='type', col=WHITE, a=a)
 
 # ---------------------------------------------------------------- maps
