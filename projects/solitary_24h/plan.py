@@ -59,8 +59,8 @@ for _p, _ks in [('hole', 'n2 n2b n2c n2d'), ('cell', 'n3 n3b n3c n3d n3e'), ('sl
 TAGS = {n: IL[3:] for n in ['s_door_bw', 's_door_g', 'hall_doors', 's_cell_bed', 's_white_cell', 's_cell_win', 's_cell_win2', 'bw_door_light', 's_cage_walk', 's_out_row', 's_corr_doors',
         's_color_doors', 's_wood_corr', 's_wood2', 's_arch_corr', 'dkcell', 'toilet_old', 'cells_steel', 'shower_rm', 'hall_wet', 'jumpsuit', 'stereo_cb', 'crowd_night', 'crowd_night', 'bus_st2', 'bus_night']}
 TAGS.update({'pb_aer': 'PELICAN BAY STATE PRISON · AERIAL', 'cc_light': 'CRESCENT CITY, CALIFORNIA', 'cc_coast': 'CALIFORNIA NORTH COAST', 'un_flags2': 'UNITED NATIONS · GENEVA', 'un_flags2': 'UNITED NATIONS · GENEVA',
-             'un_hall': 'UNITED NATIONS · GENEVA', 'alb_bw': 'NEW YORK STATE CAPITOL · ALBANY', 'alb_cap': 'NEW YORK STATE CAPITOL · ALBANY', 'alb_senate': 'NEW YORK STATE SENATE', 'wire_dusk': 'RIKERS ISLAND · AERIAL',
-             'esp_stone': 'RIKERS ISLAND', 'wire_bw': 'CONFISCATED WEAPONS · IDAHO STATE CORRECTIONAL INSTITUTION', 'old_tier': 'A FORMER PRISON · NOW A MUSEUM', 'tower5': 'ILLUSTRATIVE'})
+             'un_hall': 'UNITED NATIONS · GENEVA', 'alb_bw': 'NEW YORK STATE CAPITOL · ALBANY', 'alb_cap': 'NEW YORK STATE CAPITOL · ALBANY', 'alb_senate': 'NEW YORK STATE SENATE', 'wire_dusk': 'ILLUSTRATIVE',
+             'esp_stone': 'ILLUSTRATIVE', 'wire_bw': 'ILLUSTRATIVE', 'old_tier': 'A FORMER PRISON · NOW A MUSEUM', 'tower5': 'ILLUSTRATIVE'})
 CARDS = {
  'n0': [(3, TT('6 × 9 FT', 'ROUGHLY · A TYPICAL SOLITARY CELL', 240, 's_cell_bed')), (7, Q(['TOMORROW, THE SAME.', '*NOBODY TELLS YOU HOW LONG.'], 'tun_dark'))],
  'n1': [(1, TT('122,000+', 'IN SOLITARY ON ANY GIVEN DAY · SOLITARY WATCH / UNLOCK THE BOX · 2023', 220, 'esp_bw')),

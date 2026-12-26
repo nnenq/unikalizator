@@ -7,6 +7,8 @@ split -b 90M -d -a 2 $P/$NAME.mp4 $NAME.mp4.part
 PT=$(ls $NAME.mp4.part* | tr '\n' '+' | sed 's/+$//')
 printf '@echo off\r\ncd /d "%%~dp0"\r\ncopy /b %s %s.mp4\r\necho Done: %s.mp4\r\npause\r\n' "$PT" "$NAME" "$NAME" > JOIN_VIDEO.bat
 cp $P/${NAME}_en.srt $P/${NAME}_youtube.txt .
+cp $P/${NAME}_thumbnail*.jpg . 2>/dev/null || true
+TH=$(ls ${NAME}_thumbnail*.jpg 2>/dev/null | tr "\n" " ")
 cd $R
 export GIT_INDEX_FILE=$P/idx; rm -f $GIT_INDEX_FILE
 git read-tree --empty
